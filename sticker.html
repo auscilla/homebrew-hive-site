@@ -472,6 +472,7 @@
     <section id="screen-start">
       <p class="page-sub">Bought a Homebrew Hive cart? We'll mail you a sticker of your game, free.</p>
       <div class="choices">
+        <button type="button" class="submit-btn" id="choose-cart">I have my cart number</button>
         <button type="button" class="submit-btn" id="choose-shop">I bought it at a shop</button>
         <button type="button" class="submit-btn" id="choose-email">I have my kiosk email</button>
       </div>
@@ -499,6 +500,18 @@
         </div>
         <button type="submit" class="submit-btn" id="shop-check">Check my cart</button>
         <p id="shop-status" class="status-msg" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="screen-cart" class="screen" hidden>
+      <button type="button" class="back-btn" id="cart-back">Back</button>
+      <form id="cart-form" method="post" action="sticker.html" novalidate onsubmit="return false">
+        <div class="form-group">
+          <label for="cart-number" id="cart-number-label">Cart number (on the back of your cart)</label>
+          <input type="text" id="cart-number" name="cart_number" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" required />
+        </div>
+        <button type="submit" class="submit-btn" id="cart-check">Check</button>
+        <p id="cart-status" class="status-msg" role="alert"></p>
       </form>
     </section>
 
@@ -597,6 +610,11 @@
         BUSY: "We're getting a lot of requests right now. Please try again tomorrow.",
         INVALID: 'Please check the fields and try again.',
         NETWORK: 'Something went wrong. Please try again. What you typed is still here.',
+        CART_LABEL: 'Cart number (on the back of your cart)',
+        CART_BUTTON: 'Check',
+        CART_INVALID: 'Please type the number on the back of your cart. Capitals and dashes don\'t matter.',
+        CART_NO_MATCH: "We couldn't find that cart number yet. This can happen if the shop's kiosk was offline. Send it for a quick review.",
+        CART_ALREADY_CLAIMED: "A sticker for this cart has already been claimed. If that wasn't you, send it for review.",
         EMAIL_LABEL: 'Enter the email you gave at the kiosk.',
         EMAIL_BUTTON: 'Check',
         EMAIL_NO_MATCH: "We couldn't find that cart yet. This can happen if the shop's kiosk was offline. Send it for a quick review.",
@@ -668,6 +686,9 @@
       const STATE_CODES = new Set(STATES.map(function (row) { return row[0]; }));
       const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
       const ZIP_RE = /^\d{5}(-\d{4})?$/;
+      // Same rule as the kiosk and the database: digits, with an optional "HIVE-" in front.
+      // Same rule as the kiosk and public.normalize_cart_serial(): uppercase, keep only A-Z and 0-9.
+      const normalizeCartSerial = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
       const openMenuBtn = document.getElementById('openMenu');
       const closeMenuBtn = document.getElementById('closeMenu');
@@ -675,6 +696,9 @@
       const backdrop = document.getElementById('backdrop');
       const shopForm = document.getElementById('shop-form');
       const emailForm = document.getElementById('email-form');
+      const cartForm = document.getElementById('cart-form');
+      const cartStatus = document.getElementById('cart-status');
+      const cartCheckBtn = document.getElementById('cart-check');
       const addressForm = document.getElementById('address-form');
       const shopStatus = document.getElementById('shop-status');
       const emailStatus = document.getElementById('email-status');
@@ -718,7 +742,7 @@
       }
 
       function showScreen(id) {
-        ['screen-start', 'screen-shop', 'screen-email', 'screen-result', 'screen-done'].forEach(function (sid) {
+        ['screen-start', 'screen-shop', 'screen-cart', 'screen-email', 'screen-result', 'screen-done'].forEach(function (sid) {
           byId(sid).hidden = sid !== id;
         });
       }
@@ -849,14 +873,24 @@
         byId('kiosk-email').focus();
       }
 
+      function openCart() {
+        checkSerial += 1;
+        setFormBusy(cartForm, false);
+        cartCheckBtn.textContent = RESULT_COPY.CART_BUTTON;
+        showScreen('screen-cart');
+        byId('cart-number').focus();
+      }
+
       function openStart() {
         checkSerial += 1;
         setFormBusy(shopForm, false);
         setFormBusy(emailForm, false);
+        setFormBusy(cartForm, false);
+        cartCheckBtn.textContent = RESULT_COPY.CART_BUTTON;
         shopCheckBtn.textContent = RESULT_COPY.SHOP_BUTTON;
         emailCheckBtn.textContent = RESULT_COPY.EMAIL_BUTTON;
         showScreen('screen-start');
-        byId('choose-shop').focus();
+        byId('choose-cart').focus();
       }
 
       function selectedShopLabel() {
@@ -880,11 +914,12 @@
         const knownReview = code === 'already_claimed';
         const matched = code === 'match';
         const byEmail = params.p_route === 'email';
+        const byCart = params.p_route === 'cart';
         const message = matched
           ? fillMatch(names.game, names.shop)
           : (knownReview
-            ? (byEmail ? RESULT_COPY.EMAIL_ALREADY_CLAIMED : RESULT_COPY.ALREADY_CLAIMED)
-            : (byEmail ? RESULT_COPY.EMAIL_NO_MATCH : RESULT_COPY.NO_MATCH));
+            ? (byCart ? RESULT_COPY.CART_ALREADY_CLAIMED : byEmail ? RESULT_COPY.EMAIL_ALREADY_CLAIMED : RESULT_COPY.ALREADY_CLAIMED)
+            : (byCart ? RESULT_COPY.CART_NO_MATCH : byEmail ? RESULT_COPY.EMAIL_NO_MATCH : RESULT_COPY.NO_MATCH));
         noteGroup.hidden = matched || knownReview;
         byId('note-label').textContent = code === 'shop_not_listed' ? RESULT_COPY.NOTE_NOT_LISTED : RESULT_COPY.NOTE;
         if (byEmail && params.p_kiosk_email && !trimmed('mail-email')) byId('mail-email').value = params.p_kiosk_email;
@@ -904,6 +939,7 @@
         byId('done-text').focus();
         addressForm.reset();
         emailForm.reset();
+        cartForm.reset();
         noteGroup.hidden = true;
         pending = null;
       }
@@ -1038,7 +1074,8 @@
             p_game: params.p_game,
             p_shop_key: params.p_shop_key,
             p_bought_on: params.p_bought_on,
-            p_kiosk_email: params.p_kiosk_email
+            p_kiosk_email: params.p_kiosk_email,
+            p_cart_number: params.p_cart_number || null
           }));
           if (token !== checkSerial) return;
           if (result.error) {
@@ -1057,6 +1094,7 @@
             p_shop_key: params.p_shop_key,
             p_bought_on: params.p_bought_on,
             p_kiosk_email: params.p_kiosk_email,
+            p_cart_number: params.p_cart_number || null,
             shopLabel: params.shopLabel || '',
             game: namesForMatch(body, params).game
           };
@@ -1121,6 +1159,28 @@
         });
       }
 
+      function onCartSubmit(event) {
+        event.preventDefault();
+        if (cartCheckBtn.disabled) return;
+        clearInvalid(cartForm);
+        const serial = normalizeCartSerial(trimmed('cart-number'));
+        if (!serial || serial.length > 32) {
+          cartStatus.textContent = '';
+          markInvalid(byId('cart-number'), cartStatus);
+          cartStatus.textContent = RESULT_COPY.CART_INVALID;
+          return;
+        }
+        runCheck(cartForm, cartCheckBtn, cartStatus, {
+          p_route: 'cart',
+          p_game: null,
+          p_shop_key: null,
+          p_bought_on: null,
+          p_kiosk_email: null,
+          p_cart_number: serial,
+          shopLabel: ''
+        });
+      }
+
       function firstAddressProblem() {
         const note = noteGroup.hidden ? '' : trimmed('note');
         const name = trimmed('mail-name');
@@ -1160,6 +1220,7 @@
           p_shop_key: pending.p_shop_key,
           p_bought_on: pending.p_bought_on,
           p_kiosk_email: pending.p_kiosk_email,
+          p_cart_number: pending.p_cart_number || null,
           p_name: trimmed('mail-name'),
           p_email: trimmed('mail-email'),
           p_street: trimmed('mail-street'),
@@ -1223,11 +1284,14 @@
       function backFromResult() {
         if (sending) return;
         if (pending && pending.p_route === 'email') openEmail();
+        else if (pending && pending.p_route === 'cart') openCart();
         else openShop();
       }
 
       byId('note-label').textContent = RESULT_COPY.NOTE;
       byId('kiosk-email-label').textContent = RESULT_COPY.EMAIL_LABEL;
+      byId('cart-number-label').textContent = RESULT_COPY.CART_LABEL;
+      cartCheckBtn.textContent = RESULT_COPY.CART_BUTTON;
       emailCheckBtn.textContent = RESULT_COPY.EMAIL_BUTTON;
       shopCheckBtn.textContent = RESULT_COPY.SHOP_BUTTON;
       sendBtn.textContent = RESULT_COPY.SEND_BUTTON;
@@ -1247,11 +1311,14 @@
 
       byId('choose-shop').addEventListener('click', openShop);
       byId('choose-email').addEventListener('click', openEmail);
+      byId('choose-cart').addEventListener('click', openCart);
+      byId('cart-back').addEventListener('click', openStart);
       byId('shop-back').addEventListener('click', openStart);
       byId('email-back').addEventListener('click', openStart);
       resultBack.addEventListener('click', backFromResult);
       shopForm.addEventListener('submit', onShopSubmit);
       emailForm.addEventListener('submit', onEmailSubmit);
+      cartForm.addEventListener('submit', onCartSubmit);
       addressForm.addEventListener('submit', onAddressSubmit);
       addressForm.addEventListener('input', function (event) {
         if (event.target && event.target.removeAttribute) event.target.removeAttribute('aria-invalid');
