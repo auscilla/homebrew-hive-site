@@ -297,6 +297,17 @@
       overflow-wrap: anywhere;
     }
 
+    .swap-note {
+      margin: -8px 0 18px;
+      padding: 10px 12px;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
     .fine-print {
       font-size: 13px;
       color: #555;
@@ -530,6 +541,7 @@
     <section id="screen-result" class="screen" hidden>
       <button type="button" class="back-btn" id="result-back">Back</button>
       <h2 id="result-text" class="result-text" tabindex="-1"></h2>
+      <p id="result-swaps" class="swap-note" hidden></p>
       <form id="address-form" method="post" action="sticker.html" novalidate onsubmit="return false">
         <div class="form-group" id="note-group" hidden>
           <label for="note" id="note-label"></label>
@@ -909,6 +921,13 @@
         };
       }
 
+      // 'YYYY-MM-DD' (Eastern last free-swap day from sticker_check) to 'Dec 29, 2026'.
+      function formatSwapDate(iso) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof iso === 'string' ? iso : '');
+        if (!m) return '';
+        return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
       function showOutcome(code, payload, params) {
         const names = namesForMatch(payload, params);
         const knownReview = code === 'already_claimed';
@@ -924,6 +943,10 @@
         byId('note-label').textContent = code === 'shop_not_listed' ? RESULT_COPY.NOTE_NOT_LISTED : RESULT_COPY.NOTE;
         if (byEmail && params.p_kiosk_email && !trimmed('mail-email')) byId('mail-email').value = params.p_kiosk_email;
         byId('result-text').textContent = message;
+        const swaps = byId('result-swaps');
+        const until = matched && byCart ? formatSwapDate(payload && payload.free_swaps_until) : '';
+        swaps.textContent = until ? 'Free game swaps on this cart until ' + until + '. Bring it back to any Hive kiosk to swap.' : '';
+        swaps.hidden = !until;
         submitStatus.textContent = '';
         sendBtn.textContent = RESULT_COPY.SEND_BUTTON;
         sendBtn.disabled = false;
