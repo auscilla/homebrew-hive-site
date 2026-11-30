@@ -921,7 +921,7 @@
         };
       }
 
-      // 'YYYY-MM-DD' (Eastern last free-swap day from sticker_check) to 'Dec 29, 2026'.
+      // 'YYYY-MM-DD' (Eastern last free-swap day from sticker_check; first flash + 30 days) to 'Dec 30, 2026'.
       function formatSwapDate(iso) {
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof iso === 'string' ? iso : '');
         if (!m) return '';
