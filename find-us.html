@@ -310,7 +310,7 @@
   </style>
 </head>
 <body>
-  <div class="site-alert">Homebrew Hive is not a live product.<br>All website content is an example.<br>Pilot Program starts 12/01/26</div>
+  <div class="site-alert">Homebrew Hive is not a live product.<br>All website content is an example.<br>Pilot Program starts 12/04/26</div>
 
   <!-- Menu Button -->
   <div class="menu-anchor">
@@ -345,9 +345,9 @@
     <div class="map-container">
       <div class="map-wrapper">
         
-        <!-- 1. Tampa, FL Bee -->
-        <div class="pulse-ring" style="left: 77.5%; top: 82%;"></div>
-        <button class="bee-pin" id="pinTampa" style="left: 77.5%; top: 82%;" onclick="selectHive(event, 'tampa')" title="Tampa Hive">
+        <!-- Pinellas Park, FL Bee -->
+        <div class="pulse-ring" style="left: 77%; top: 82.5%;"></div>
+        <button class="bee-pin" id="pinPinellas" style="left: 77%; top: 82.5%;" onclick="selectHive(event, 'pinellas')" title="Pinellas Park Hive">
           <svg viewBox="0 0 40 40">
             <ellipse cx="20" cy="20" rx="12" ry="16" fill="#ffcc00" stroke="#111" stroke-width="2" transform="rotate(-30 20 20)" />
             <line x1="12" y1="17" x2="28" y2="17" stroke="#111" stroke-width="3" />
@@ -357,17 +357,6 @@
           </svg>
         </button>
 
-        <!-- 2. New Haven, CT Bee -->
-        <div class="pulse-ring" style="left: 90.5%; top: 29%;"></div>
-        <button class="bee-pin" id="pinNewHaven" style="left: 90.5%; top: 29%;" onclick="selectHive(event, 'newhaven')" title="New Haven Hive">
-          <svg viewBox="0 0 40 40">
-            <ellipse cx="20" cy="20" rx="12" ry="16" fill="#ffcc00" stroke="#111" stroke-width="2" transform="rotate(20 20 20)" />
-            <line x1="12" y1="17" x2="28" y2="17" stroke="#111" stroke-width="3" />
-            <line x1="12" y1="23" x2="28" y2="23" stroke="#111" stroke-width="3" />
-            <ellipse cx="11" cy="12" rx="6" ry="10" fill="#ffffff" stroke="#111" stroke-width="1.5" opacity="0.9" transform="rotate(-20 11 12)" />
-            <ellipse cx="29" cy="12" rx="6" ry="10" fill="#ffffff" stroke="#111" stroke-width="1.5" opacity="0.9" transform="rotate(40 29 12)" />
-          </svg>
-        </button>
 
       </div>
     </div>
@@ -403,21 +392,17 @@
 
     // 2. Hive Data
     const hives = {
-      tampa: {
-        name: "Tampa Hive - Retro Game Arcade",
-        address: "1204 Ybor City Blvd, Tampa, FL 33605",
-        hours: "Mon - Sun: 10:00 AM - 11:00 PM",
-        status: "Active - Fully Stocked",
-        availableGames: "Sap Tapper, Capybara Village, Tobu Tobu Girl Deluxe"
-      },
-      newhaven: {
-        name: "New Haven Hive - Elm City Lounge",
-        address: "245 Chapel St, New Haven, CT 06511",
-        hours: "Mon - Sat: 11:00 AM - 10:00 PM",
-        status: "Active - Fully Stocked",
-        availableGames: "Sap Tapper, Capybara Village, Max Pirate"
-      }
-    };
+        pinellas: {
+          name: "Unlimited Video Games",
+          address: "6901 US Hwy 19 N, Pinellas Park, FL 33781",
+          mapUrl: "https://www.google.com/maps/search/?api=1&query=Unlimited+Video+Games+6901+US+Hwy+19+N+Pinellas+Park+FL+33781",
+          hours: ["Mon - Thu: 10:00 AM - 8:00 PM", "Fri - Sat: 10:00 AM - 10:00 PM", "Sun: 11:00 AM - 6:00 PM"],
+          phone: "(727) 753-9435",
+          phoneHref: "tel:+17277539435",
+          url: "https://www.unlimitedvideogames.com/",
+          urlLabel: "unlimitedvideogames.com"
+        }
+      };
 
     // 3. Selection Handler
     function selectHive(event, key) {
@@ -427,21 +412,21 @@
       const card = document.getElementById('infoCard');
 
       // Toggle active states on pins
-      document.getElementById('pinTampa').classList.toggle('active', key === 'tampa');
-      document.getElementById('pinNewHaven').classList.toggle('active', key === 'newhaven');
+      document.getElementById('pinPinellas').classList.toggle('active', key === 'pinellas');
 
       // Update details view
       card.innerHTML = `
         <div class="info-header">
-          <h2 class="info-title">${hive.name}</h2>
-          <span class="info-badge">🟢 ${hive.status}</span>
-        </div>
-        <div class="info-body">
-          <p><strong>📍 Address:</strong> ${hive.address}</p>
-          <p><strong>🕒 Hours:</strong> ${hive.hours}</p>
-          <p><strong>🎮 In-Stock Cartridges:</strong> ${hive.availableGames}</p>
-        </div>
-      `;
+            <h2 class="info-title">${hive.name}</h2>
+            <span class="info-badge">Pinellas Park, FL</span>
+          </div>
+          <div class="info-body">
+            <p><strong>📍 Address:</strong> <a href="${hive.mapUrl}" target="_blank" rel="noopener">${hive.address}</a></p>
+            <p><strong>🕒 Hours:</strong><br>${hive.hours.join('<br>')}</p>
+            <p><strong>📞 Phone:</strong> <a href="${hive.phoneHref}">${hive.phone}</a></p>
+            <p><strong>🔗 Website:</strong> <a href="${hive.url}" target="_blank" rel="noopener">${hive.urlLabel}</a></p>
+          </div>
+        `;
     }
   </script>
 </body>
