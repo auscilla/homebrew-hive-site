@@ -256,6 +256,68 @@
       margin-top: 0;
     }
 
+    /* v4 start screen: one centered cart-code box, then a quiet "forgot" button */
+    .code-form {
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .code-form .form-group,
+    .code-form .form-group label {
+      text-align: center;
+    }
+
+    .code-form input {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .code-form .status-msg {
+      text-align: center;
+    }
+
+    .forgot-btn {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      min-height: 44px;
+      margin: 14px auto 0;
+      padding: 10px 12px;
+      background: #fff;
+      color: #111;
+      border: 2px solid #111;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .forgot-btn:hover {
+      background: #f4f4f4;
+    }
+
+    .step-note {
+      font-size: 13px;
+      font-weight: 700;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 0 0 6px;
+    }
+
+    .step-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 0 0 18px;
+    }
+
     .submit-btn:hover {
       background: #333;
     }
@@ -295,6 +357,17 @@
       letter-spacing: 0;
       margin-bottom: 18px;
       overflow-wrap: anywhere;
+    }
+
+    .swap-note {
+      margin: -8px 0 18px;
+      padding: 10px 12px;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-transform: none;
+      letter-spacing: 0;
     }
 
     .fine-print {
@@ -471,45 +544,49 @@
 
     <section id="screen-start">
       <p class="page-sub">Bought a Homebrew Hive cart? We'll mail you a sticker of your game, free.</p>
-      <div class="choices">
-        <button type="button" class="submit-btn" id="choose-shop">I bought it at a shop</button>
-        <button type="button" class="submit-btn" id="choose-email">I have my kiosk email</button>
-      </div>
+      <form id="cart-form" class="code-form" method="post" action="sticker.html" novalidate onsubmit="return false">
+        <div class="form-group">
+          <label for="cart-number" id="cart-number-label">Cart code (on the back of your cart)</label>
+          <input type="text" id="cart-number" name="cart_number" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" required />
+        </div>
+        <button type="submit" class="submit-btn" id="cart-check">Submit</button>
+        <p id="cart-status" class="status-msg" role="alert"></p>
+      </form>
+      <button type="button" class="forgot-btn" id="choose-forgot">I forgot my code</button>
     </section>
 
     <section id="screen-shop" class="screen" hidden>
       <button type="button" class="back-btn" id="shop-back">Back</button>
+      <p class="step-note">Forgot your code &middot; Step 1 of 2</p>
+      <p class="step-title">Tell us which game you have and where you bought it.</p>
       <form id="shop-form" method="post" action="sticker.html" novalidate onsubmit="return false">
         <div class="form-group">
-          <label for="game">Which game did you get?</label>
+          <label for="game">Which game do you have?</label>
           <select id="game" name="game" required>
             <option value="">Loading games…</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="shop">Where did you buy it?</label>
+          <label for="shop">Which store did you buy it at?</label>
           <select id="shop" name="shop" required>
-            <option value="">Loading shops…</option>
-            <option value="not_listed">My shop isn't listed</option>
+            <option value="">Loading stores…</option>
           </select>
         </div>
-        <div class="form-group">
-          <label for="bought-on">About when?</label>
-          <input type="date" id="bought-on" name="bought_on" required autocomplete="off" />
-        </div>
-        <button type="submit" class="submit-btn" id="shop-check">Check my cart</button>
+        <button type="submit" class="submit-btn" id="shop-check">Next</button>
         <p id="shop-status" class="status-msg" role="alert"></p>
       </form>
     </section>
 
     <section id="screen-email" class="screen" hidden>
       <button type="button" class="back-btn" id="email-back">Back</button>
+      <p class="step-note">Forgot your code &middot; Step 2 of 2</p>
+      <p class="step-title" id="forgot-summary">Now the email you typed at the kiosk.</p>
       <form id="email-form" method="post" action="sticker.html" novalidate onsubmit="return false">
         <div class="form-group">
           <label for="kiosk-email" id="kiosk-email-label">Enter the email you gave at the kiosk.</label>
           <input type="email" id="kiosk-email" name="kiosk_email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200" required />
         </div>
-        <button type="submit" class="submit-btn" id="email-check">Check</button>
+        <button type="submit" class="submit-btn" id="email-check">Find my cart</button>
         <p id="email-status" class="status-msg" role="alert"></p>
       </form>
     </section>
@@ -517,6 +594,7 @@
     <section id="screen-result" class="screen" hidden>
       <button type="button" class="back-btn" id="result-back">Back</button>
       <h2 id="result-text" class="result-text" tabindex="-1"></h2>
+      <p id="result-swaps" class="swap-note" hidden></p>
       <form id="address-form" method="post" action="sticker.html" novalidate onsubmit="return false">
         <div class="form-group" id="note-group" hidden>
           <label for="note" id="note-label"></label>
@@ -597,17 +675,28 @@
         BUSY: "We're getting a lot of requests right now. Please try again tomorrow.",
         INVALID: 'Please check the fields and try again.',
         NETWORK: 'Something went wrong. Please try again. What you typed is still here.',
-        EMAIL_LABEL: 'Enter the email you gave at the kiosk.',
-        EMAIL_BUTTON: 'Check',
+        CART_LABEL: 'Cart code (on the back of your cart)',
+        CART_BUTTON: 'Submit',
+        CART_NOT_RECOGNIZED: "We don't recognize that code. Check the back of your cart and try again, or tap I forgot my code.",
+        CART_INVALID: 'Please type the code on the back of your cart. Capitals and dashes don\'t matter.',
+        CART_NO_MATCH: "We couldn't find that cart code yet. This can happen if the shop's kiosk was offline. Send it for a quick review.",
+        CART_ALREADY_CLAIMED: "A sticker for this cart has already been claimed. If that wasn't you, send it for review.",
+        EMAIL_LABEL: 'Email you typed at the kiosk',
+        EMAIL_BUTTON: 'Find my cart',
         EMAIL_NO_MATCH: "We couldn't find that cart yet. This can happen if the shop's kiosk was offline. Send it for a quick review.",
         EMAIL_ALREADY_CLAIMED: "A sticker for this cart has already been claimed. If that wasn't you, send it for review.",
         NOTE_NOT_LISTED: 'Which shop was it? Anything else that helps (receipt number, time of day).',
-        SHOP_BUTTON: 'Check my cart',
+        SHOP_BUTTON: 'Next',
+        FORGOT_SUMMARY: 'Now the email you typed at the kiosk when you bought [game] at [shop].',
+        FORGOT_NO_MATCH: "We couldn't match that game, store and email to a cart yet. This can happen if the kiosk was offline or a different email was typed. Send it for a quick review.",
+        FORGOT_ALREADY_CLAIMED: "A sticker for that cart has already been claimed. If that wasn't you, send it for review.",
         CHECKING: 'Checking…',
         SEND_BUTTON: 'Send my sticker',
         SENDING: 'Sending…'
       });
       const RPC_TIMEOUT_MS = 20000;
+      // The forgot-code store list shows exactly the first 3 active Hive pilot stores (sticker_shop_list order).
+      const MAX_STORES = 3;
 
       const SUPABASE_URL = 'https://tskbfytfjsiavwysecuk.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_I27CpcilWluOjUSSb6y_pQ_t9ylEjmB';
@@ -668,6 +757,9 @@
       const STATE_CODES = new Set(STATES.map(function (row) { return row[0]; }));
       const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
       const ZIP_RE = /^\d{5}(-\d{4})?$/;
+      // Same rule as the kiosk and the database: digits, with an optional "HIVE-" in front.
+      // Same rule as the kiosk and public.normalize_cart_serial(): uppercase, keep only A-Z and 0-9.
+      const normalizeCartSerial = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
       const openMenuBtn = document.getElementById('openMenu');
       const closeMenuBtn = document.getElementById('closeMenu');
@@ -675,6 +767,9 @@
       const backdrop = document.getElementById('backdrop');
       const shopForm = document.getElementById('shop-form');
       const emailForm = document.getElementById('email-form');
+      const cartForm = document.getElementById('cart-form');
+      const cartStatus = document.getElementById('cart-status');
+      const cartCheckBtn = document.getElementById('cart-check');
       const addressForm = document.getElementById('address-form');
       const shopStatus = document.getElementById('shop-status');
       const emailStatus = document.getElementById('email-status');
@@ -685,7 +780,6 @@
       const resultBack = document.getElementById('result-back');
       const gameSelect = document.getElementById('game');
       const shopSelect = document.getElementById('shop');
-      const boughtOn = document.getElementById('bought-on');
       const noteGroup = document.getElementById('note-group');
 
       const mainEl = document.querySelector('main');
@@ -694,6 +788,7 @@
       let checkSerial = 0;
       let sending = false;
       let pending = null;
+      let forgotPick = null;
       let gamesProblem = '';
       let shopsProblem = '';
       let publishedCatalog = '';
@@ -725,28 +820,6 @@
 
       function trimmed(id) {
         return byId(id).value.trim();
-      }
-
-      function localToday() {
-        const now = new Date();
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        const day = String(now.getDate()).padStart(2, '0');
-        return now.getFullYear() + '-' + month + '-' + day;
-      }
-
-      function stampMaxDate() {
-        boughtOn.max = localToday();
-      }
-
-      function validBoughtOn(value) {
-        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-        if (!match) return false;
-        const year = Number(match[1]);
-        const month = Number(match[2]);
-        const day = Number(match[3]);
-        const date = new Date(year, month - 1, day);
-        if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return false;
-        return value <= localToday();
       }
 
       function fillMatch(game, shop) {
@@ -834,7 +907,6 @@
         checkSerial += 1;
         setFormBusy(shopForm, false);
         shopCheckBtn.textContent = RESULT_COPY.SHOP_BUTTON;
-        stampMaxDate();
         showScreen('screen-shop');
         showCatalogStatus(true);
         // iOS Safari opens the picker when a select gets focus() during a tap; skip on touch screens.
@@ -853,15 +925,18 @@
         checkSerial += 1;
         setFormBusy(shopForm, false);
         setFormBusy(emailForm, false);
+        setFormBusy(cartForm, false);
+        cartCheckBtn.textContent = RESULT_COPY.CART_BUTTON;
         shopCheckBtn.textContent = RESULT_COPY.SHOP_BUTTON;
         emailCheckBtn.textContent = RESULT_COPY.EMAIL_BUTTON;
         showScreen('screen-start');
-        byId('choose-shop').focus();
+        // No auto-focus on touch screens, so the phone keyboard doesn't pop up on Back.
+        if (!window.matchMedia('(pointer: coarse)').matches) byId('cart-number').focus();
       }
 
       function selectedShopLabel() {
         const option = shopSelect.options[shopSelect.selectedIndex];
-        if (!option || option.value === '' || option.value === 'not_listed') return '';
+        if (!option || option.value === '') return '';
         return option.textContent.trim();
       }
 
@@ -875,20 +950,33 @@
         };
       }
 
+      // 'YYYY-MM-DD' (Eastern last free-swap day from sticker_check; first flash + 30 days) to 'Dec 30, 2026'.
+      function formatSwapDate(iso) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof iso === 'string' ? iso : '');
+        if (!m) return '';
+        return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
       function showOutcome(code, payload, params) {
         const names = namesForMatch(payload, params);
         const knownReview = code === 'already_claimed';
         const matched = code === 'match';
         const byEmail = params.p_route === 'email';
+        const byForgot = params.p_route === 'forgot';
+        const byCart = params.p_route === 'cart';
         const message = matched
           ? fillMatch(names.game, names.shop)
           : (knownReview
-            ? (byEmail ? RESULT_COPY.EMAIL_ALREADY_CLAIMED : RESULT_COPY.ALREADY_CLAIMED)
-            : (byEmail ? RESULT_COPY.EMAIL_NO_MATCH : RESULT_COPY.NO_MATCH));
+            ? (byCart ? RESULT_COPY.CART_ALREADY_CLAIMED : byForgot ? RESULT_COPY.FORGOT_ALREADY_CLAIMED : byEmail ? RESULT_COPY.EMAIL_ALREADY_CLAIMED : RESULT_COPY.ALREADY_CLAIMED)
+            : (byCart ? RESULT_COPY.CART_NO_MATCH : byForgot ? RESULT_COPY.FORGOT_NO_MATCH : byEmail ? RESULT_COPY.EMAIL_NO_MATCH : RESULT_COPY.NO_MATCH));
         noteGroup.hidden = matched || knownReview;
         byId('note-label').textContent = code === 'shop_not_listed' ? RESULT_COPY.NOTE_NOT_LISTED : RESULT_COPY.NOTE;
-        if (byEmail && params.p_kiosk_email && !trimmed('mail-email')) byId('mail-email').value = params.p_kiosk_email;
+        if ((byEmail || byForgot) && params.p_kiosk_email && !trimmed('mail-email')) byId('mail-email').value = params.p_kiosk_email;
         byId('result-text').textContent = message;
+        const swaps = byId('result-swaps');
+        const until = matched && byCart ? formatSwapDate(payload && payload.free_swaps_until) : '';
+        swaps.textContent = until ? 'Free game swaps on this cart until ' + until + '. Bring it back to any Hive kiosk to swap.' : '';
+        swaps.hidden = !until;
         submitStatus.textContent = '';
         sendBtn.textContent = RESULT_COPY.SEND_BUTTON;
         sendBtn.disabled = false;
@@ -904,6 +992,8 @@
         byId('done-text').focus();
         addressForm.reset();
         emailForm.reset();
+        cartForm.reset();
+        shopForm.reset();
         noteGroup.hidden = true;
         pending = null;
       }
@@ -977,6 +1067,7 @@
           const result = await withTimeout(supabaseClient
             .from('games')
             .select('title')
+            .eq('show_on_website', true)
             .or('status.eq.Approved,status.is.null'));
           if (result.error || !Array.isArray(result.data)) throw new Error('unavailable');
           const seen = new Set();
@@ -1004,22 +1095,24 @@
       }
 
       async function loadShops() {
-        const notListed = shopSelect.querySelector('option[value="not_listed"]');
-        shopSelect.options[0].textContent = 'Select a shop';
+        shopSelect.options[0].textContent = 'Select a store';
         try {
           if (!supabaseClient) throw new Error('unavailable');
           const result = await withTimeout(supabaseClient.rpc('sticker_shop_list'));
           if (result.error || !Array.isArray(result.data)) throw new Error('unavailable');
           const seen = new Set();
           result.data.forEach(function (row) {
+            if (seen.size >= MAX_STORES) return;
             if (!row || typeof row.shop_key !== 'string' || typeof row.display_name !== 'string') return;
             if (!row.shop_key.trim() || row.shop_key === 'not_listed' || seen.has(row.shop_key)) return;
             if (!row.display_name.trim()) return;
             seen.add(row.shop_key);
-            addOption(shopSelect, row.shop_key, row.display_name.trim(), notListed);
+            addOption(shopSelect, row.shop_key, row.display_name.trim());
           });
+          if (!seen.size) shopSelect.options[0].textContent = 'No stores are listed right now';
         } catch (err) {
-          shopsProblem = "Shops could not be loaded. You can still choose My shop isn't listed.";
+          shopsProblem = 'Stores could not be loaded. Please try again later.';
+          shopSelect.options[0].textContent = 'Stores could not be loaded';
           showCatalogStatus(false);
         }
       }
@@ -1038,7 +1131,8 @@
             p_game: params.p_game,
             p_shop_key: params.p_shop_key,
             p_bought_on: params.p_bought_on,
-            p_kiosk_email: params.p_kiosk_email
+            p_kiosk_email: params.p_kiosk_email,
+            p_cart_number: params.p_cart_number || null
           }));
           if (token !== checkSerial) return;
           if (result.error) {
@@ -1051,12 +1145,19 @@
             return;
           }
           const code = body.result == null ? '' : String(body.result).trim();
+          // An unknown cart code stays on the start screen with a friendly message: no review form, nothing saved.
+          if (params.p_route === 'cart' && code !== 'match' && code !== 'already_claimed') {
+            statusEl.textContent = RESULT_COPY.CART_NOT_RECOGNIZED;
+            byId('cart-number').setAttribute('aria-invalid', 'true');
+            return;
+          }
           pending = {
             p_route: params.p_route,
             p_game: params.p_game,
             p_shop_key: params.p_shop_key,
             p_bought_on: params.p_bought_on,
             p_kiosk_email: params.p_kiosk_email,
+            p_cart_number: params.p_cart_number || null,
             shopLabel: params.shopLabel || '',
             game: namesForMatch(body, params).game
           };
@@ -1075,11 +1176,10 @@
       function onShopSubmit(event) {
         event.preventDefault();
         if (shopCheckBtn.disabled) return;
-        stampMaxDate();
         clearInvalid(shopForm);
+        shopStatus.textContent = '';
         const game = trimmed('game');
         const shopKey = shopSelect.value;
-        const bought = boughtOn.value;
         if (!game) {
           markInvalid(gameSelect, shopStatus);
           return;
@@ -1088,18 +1188,10 @@
           markInvalid(shopSelect, shopStatus);
           return;
         }
-        if (!validBoughtOn(bought)) {
-          markInvalid(boughtOn, shopStatus);
-          return;
-        }
-        runCheck(shopForm, shopCheckBtn, shopStatus, {
-          p_route: 'shop',
-          p_game: game,
-          p_shop_key: shopKey,
-          p_bought_on: bought,
-          p_kiosk_email: null,
-          shopLabel: selectedShopLabel()
-        });
+        forgotPick = { game: game, shopKey: shopKey, shopLabel: selectedShopLabel() };
+        byId('forgot-summary').textContent = RESULT_COPY.FORGOT_SUMMARY
+          .replace('[game]', game).replace('[shop]', forgotPick.shopLabel || 'your store');
+        openEmail();
       }
 
       function onEmailSubmit(event) {
@@ -1111,12 +1203,38 @@
           markInvalid(byId('kiosk-email'), emailStatus);
           return;
         }
+        if (!forgotPick) {
+          openShop();
+          return;
+        }
         runCheck(emailForm, emailCheckBtn, emailStatus, {
-          p_route: 'email',
+          p_route: 'forgot',
+          p_game: forgotPick.game,
+          p_shop_key: forgotPick.shopKey,
+          p_bought_on: null,
+          p_kiosk_email: email,
+          shopLabel: forgotPick.shopLabel
+        });
+      }
+
+      function onCartSubmit(event) {
+        event.preventDefault();
+        if (cartCheckBtn.disabled) return;
+        clearInvalid(cartForm);
+        const serial = normalizeCartSerial(trimmed('cart-number'));
+        if (!serial || serial.length > 32) {
+          cartStatus.textContent = '';
+          markInvalid(byId('cart-number'), cartStatus);
+          cartStatus.textContent = RESULT_COPY.CART_INVALID;
+          return;
+        }
+        runCheck(cartForm, cartCheckBtn, cartStatus, {
+          p_route: 'cart',
           p_game: null,
           p_shop_key: null,
           p_bought_on: null,
-          p_kiosk_email: email,
+          p_kiosk_email: null,
+          p_cart_number: serial,
           shopLabel: ''
         });
       }
@@ -1160,6 +1278,7 @@
           p_shop_key: pending.p_shop_key,
           p_bought_on: pending.p_bought_on,
           p_kiosk_email: pending.p_kiosk_email,
+          p_cart_number: pending.p_cart_number || null,
           p_name: trimmed('mail-name'),
           p_email: trimmed('mail-email'),
           p_street: trimmed('mail-street'),
@@ -1222,18 +1341,20 @@
 
       function backFromResult() {
         if (sending) return;
-        if (pending && pending.p_route === 'email') openEmail();
-        else openShop();
+        if (pending && (pending.p_route === 'forgot' || pending.p_route === 'email')) openEmail();
+        else if (pending && pending.p_route === 'shop') openShop();
+        else openStart();
       }
 
       byId('note-label').textContent = RESULT_COPY.NOTE;
       byId('kiosk-email-label').textContent = RESULT_COPY.EMAIL_LABEL;
+      byId('cart-number-label').textContent = RESULT_COPY.CART_LABEL;
+      cartCheckBtn.textContent = RESULT_COPY.CART_BUTTON;
       emailCheckBtn.textContent = RESULT_COPY.EMAIL_BUTTON;
       shopCheckBtn.textContent = RESULT_COPY.SHOP_BUTTON;
       sendBtn.textContent = RESULT_COPY.SEND_BUTTON;
       byId('address-note').textContent = RESULT_COPY.ADDRESS_NOTE;
       fillStates();
-      stampMaxDate();
 
       openMenuBtn.addEventListener('click', openDrawer);
       closeMenuBtn.addEventListener('click', closeDrawer);
@@ -1245,13 +1366,13 @@
         }
       });
 
-      byId('choose-shop').addEventListener('click', openShop);
-      byId('choose-email').addEventListener('click', openEmail);
+      byId('choose-forgot').addEventListener('click', openShop);
       byId('shop-back').addEventListener('click', openStart);
-      byId('email-back').addEventListener('click', openStart);
+      byId('email-back').addEventListener('click', openShop);
       resultBack.addEventListener('click', backFromResult);
       shopForm.addEventListener('submit', onShopSubmit);
       emailForm.addEventListener('submit', onEmailSubmit);
+      cartForm.addEventListener('submit', onCartSubmit);
       addressForm.addEventListener('submit', onAddressSubmit);
       addressForm.addEventListener('input', function (event) {
         if (event.target && event.target.removeAttribute) event.target.removeAttribute('aria-invalid');
