@@ -88,7 +88,7 @@ def read_credentials(template: str) -> tuple[str, str]:
 
 
 def fetch_games(url: str, key: str) -> list[dict]:
-    endpoint = url.rstrip("/") + "/rest/v1/games?select=id,title,slug,status,sort_order&order=sort_order.asc.nullslast,title.asc"
+    endpoint = url.rstrip("/") + "/rest/v1/games?select=id,title,slug,status,sort_order,show_on_website&order=sort_order.asc.nullslast,title.asc"
     req = urllib.request.Request(
         endpoint,
         headers={
@@ -183,6 +183,8 @@ def write_stubs(root: Path, template: str, games: list[dict]) -> list[str]:
 
 
 def is_listed(game: dict) -> bool:
+    if game.get("show_on_website") is False:  # hidden from the website only
+        return False
     status = game.get("status")
     return status == "Approved" or status is None
 
