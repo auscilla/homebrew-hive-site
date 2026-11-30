@@ -677,6 +677,7 @@
         NETWORK: 'Something went wrong. Please try again. What you typed is still here.',
         CART_LABEL: 'Cart code (on the back of your cart)',
         CART_BUTTON: 'Submit',
+        CART_NOT_RECOGNIZED: "We don't recognize that code. Check the back of your cart and try again, or tap I forgot my code.",
         CART_INVALID: 'Please type the code on the back of your cart. Capitals and dashes don\'t matter.',
         CART_NO_MATCH: "We couldn't find that cart code yet. This can happen if the shop's kiosk was offline. Send it for a quick review.",
         CART_ALREADY_CLAIMED: "A sticker for this cart has already been claimed. If that wasn't you, send it for review.",
@@ -1144,6 +1145,12 @@
             return;
           }
           const code = body.result == null ? '' : String(body.result).trim();
+          // An unknown cart code stays on the start screen with a friendly message: no review form, nothing saved.
+          if (params.p_route === 'cart' && code !== 'match' && code !== 'already_claimed') {
+            statusEl.textContent = RESULT_COPY.CART_NOT_RECOGNIZED;
+            byId('cart-number').setAttribute('aria-invalid', 'true');
+            return;
+          }
           pending = {
             p_route: params.p_route,
             p_game: params.p_game,
