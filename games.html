@@ -156,7 +156,7 @@
     .search-container {
       position: relative;
       max-width: 320px;
-      margin: 0 auto 50px;
+      margin: 0 auto 24px;
     }
 
     .search-input {
@@ -220,6 +220,53 @@
     }
 
     /* Mobile Responsiveness */
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 900px;
+      margin: 0 auto 36px;
+    }
+
+    .category-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid #111;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .category-btn:hover {
+      background: #fff4bf;
+    }
+
+    .category-btn.active {
+      background: #111;
+      color: #ffcc00;
+    }
+
+    @media (max-width: 480px) {
+      .category-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        padding: 0 4px 6px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .category-btn {
+        font-size: 12px;
+        padding: 7px 12px;
+      }
+    }
+
     @media (max-width: 768px) {
       .games-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -239,7 +286,7 @@
   </style>
 </head>
 <body>
-  <div class="site-alert">Homebrew Hive is not a live product.<br>All website content is an example.<br>Pilot Program starts 12/01/26</div>
+  <div class="site-alert">Homebrew Hive is not a live product.<br>All website content is an example.<br>Pilot Program starts 12/04/26</div>
 
   <!-- Menu Trigger Button -->
   <div class="menu-anchor">
@@ -276,6 +323,17 @@
         <circle cx="11" cy="11" r="8"></circle>
         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
       </svg>
+    </div>
+
+    <!-- Category Tabs (same tabs and Supabase categories as the kiosk) -->
+    <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Game categories">
+      <button type="button" class="category-btn active" data-category="all" role="tab" aria-selected="true">All Games</button>
+      <button type="button" class="category-btn" data-category="top-rated" role="tab" aria-selected="false">Top Rated</button>
+      <button type="button" class="category-btn" data-category="long-plays" role="tab" aria-selected="false">Long Plays</button>
+      <button type="button" class="category-btn" data-category="rpgs" role="tab" aria-selected="false">RPGs</button>
+      <button type="button" class="category-btn" data-category="platformers" role="tab" aria-selected="false">Platformers</button>
+      <button type="button" class="category-btn" data-category="shmups" role="tab" aria-selected="false">Shoot-em-ups</button>
+      <button type="button" class="category-btn" data-category="a-z" role="tab" aria-selected="false">A-Z</button>
     </div>
 
     <!-- Dynamic Games Grid -->
@@ -352,15 +410,59 @@
 
       // show_on_website = false hides a game from the website only (it stays on the kiosk).
       GAMES_DATA = data.filter(g => g.show_on_website !== false);
-      renderGameCards(GAMES_DATA);
+      applyFilters();
     }
 
-    // 5. Search Filter
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase();
-      const filtered = GAMES_DATA.filter(g => g.title.toLowerCase().includes(query));
+    // 5. Category tabs + search. Same rules as the kiosk (app.js):
+    // each tab maps to a label in public.games.categories (text[]);
+    // 'all' keeps sort_order, 'a-z' sorts every game by title.
+    const CATEGORY_LABELS = {
+      'top-rated': 'Top Rated',
+      'long-plays': 'Long Plays',
+      'rpgs': 'RPGs',
+      'platformers': 'Platformers',
+      'shmups': 'Shoot-em-ups'
+    };
+    let currentCategory = 'all';
+
+    function gameCategories(game) {
+      const raw = game && game.categories;
+      if (Array.isArray(raw)) return raw;
+      if (typeof raw === 'string' && raw.trim()) {
+        try { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; } catch (e) {}
+        return raw.replace(/^\{|\}$/g, '').split(',').map(c => c.replace(/"/g, '').trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const label = CATEGORY_LABELS[currentCategory];
+      let filtered = GAMES_DATA.filter(g => {
+        const matchesCategory = !label || gameCategories(g).some(c => String(c).toLowerCase() === label.toLowerCase());
+        const matchesSearch = !query || (g.title || '').toLowerCase().includes(query);
+        return matchesCategory && matchesSearch;
+      });
+      if (currentCategory === 'a-z') {
+        filtered = filtered.slice().sort((a, b) =>
+          (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base', numeric: true }));
+      }
       renderGameCards(filtered);
+    }
+
+    document.getElementById('categoryTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.category-btn');
+      if (!btn) return;
+      currentCategory = btn.dataset.category;
+      document.querySelectorAll('#categoryTabs .category-btn').forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      applyFilters();
     });
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
 
     // Initial Load
     loadGamesFromSupabase();
