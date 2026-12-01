@@ -677,6 +677,7 @@
         NETWORK: 'Something went wrong. Please try again. What you typed is still here.',
         CART_LABEL: 'Cart code (on the back of your cart)',
         CART_BUTTON: 'Submit',
+        ADMIN_TEST: 'Admin test code: this checks the page only. Nothing is saved and no email is sent.',
         CART_NOT_SOLD_YET: "We found that cart, but it hasn't been sold at a Hive kiosk yet. If you just bought it, try again in a few minutes, or tap I forgot my code.",
         CART_NOT_RECOGNIZED: "We don't recognize that code. Check the back of your cart and try again, or tap I forgot my code.",
         CART_INVALID: 'Please type the code on the back of your cart. Capitals and dashes don\'t matter.',
@@ -978,6 +979,7 @@
         const until = matched && byCart ? formatSwapDate(payload && payload.free_swaps_until) : '';
         swaps.textContent = until ? 'Free game swaps on this cart until ' + until + '. Bring it back to any Hive kiosk to swap.' : '';
         swaps.hidden = !until;
+        if (matched && byCart && payload && payload.admin === true) { swaps.textContent = RESULT_COPY.ADMIN_TEST; swaps.hidden = false; }
         submitStatus.textContent = '';
         sendBtn.textContent = RESULT_COPY.SEND_BUTTON;
         sendBtn.disabled = false;
@@ -1317,6 +1319,7 @@
             received = true;
             const claimGame = pending.game;
             showDone();
+            if (body.admin === true) byId('done-text').textContent = RESULT_COPY.ADMIN_TEST;
             showUpsells(claimGame);
             return;
           }
