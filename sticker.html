@@ -677,6 +677,7 @@
         NETWORK: 'Something went wrong. Please try again. What you typed is still here.',
         CART_LABEL: 'Cart code (on the back of your cart)',
         CART_BUTTON: 'Submit',
+        CART_NOT_SOLD_YET: "We found that cart, but it hasn't been sold at a Hive kiosk yet. If you just bought it, try again in a few minutes, or tap I forgot my code.",
         CART_NOT_RECOGNIZED: "We don't recognize that code. Check the back of your cart and try again, or tap I forgot my code.",
         CART_INVALID: 'Please type the code on the back of your cart. Capitals and dashes don\'t matter.',
         CART_NO_MATCH: "We couldn't find that cart code yet. This can happen if the shop's kiosk was offline. Send it for a quick review.",
@@ -1147,7 +1148,15 @@
           const code = body.result == null ? '' : String(body.result).trim();
           // An unknown cart code stays on the start screen with a friendly message: no review form, nothing saved.
           if (params.p_route === 'cart' && code !== 'match' && code !== 'already_claimed') {
-            statusEl.textContent = RESULT_COPY.CART_NOT_RECOGNIZED;
+            // Official cart with no kiosk sale yet (check_cart is read-only) gets its own message.
+            let known = false;
+            try {
+              const cc = await withTimeout(supabaseClient.rpc('check_cart', { p_serial: params.p_cart_number, p_game_id: null }));
+              const row = Array.isArray(cc.data) ? cc.data[0] : cc.data;
+              known = !cc.error && !!(row && row.known);
+            } catch (e) { known = false; }
+            if (token !== checkSerial) return;
+            statusEl.textContent = known ? RESULT_COPY.CART_NOT_SOLD_YET : RESULT_COPY.CART_NOT_RECOGNIZED;
             byId('cart-number').setAttribute('aria-invalid', 'true');
             return;
           }
