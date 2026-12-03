@@ -141,11 +141,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://homebrewhive.com/game-detail/gb-corp</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://homebrewhive.com/game-detail/shock-lobster</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -387,11 +382,6 @@
   </url>
   <url>
     <loc>https://homebrewhive.com/game-detail/super-dassalo-land</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://homebrewhive.com/game-detail/akumanor-gaiden-dx</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
