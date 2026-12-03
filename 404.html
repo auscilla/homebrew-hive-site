@@ -55,6 +55,10 @@
     (function () {
       var path = window.location.pathname;
       var queryId = new URLSearchParams(window.location.search).get('id');
+      var key = HiveSlugs.pathSlug(path) || queryId;
+      if (HiveSlugs.isHiddenDetail(key)) {
+        return;
+      }
       if (HiveSlugs.isGameDetailPath(path) || queryId) {
         fetch('/game-detail.html', { credentials: 'same-origin' })
           .then(function (res) {

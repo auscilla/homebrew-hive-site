@@ -719,6 +719,11 @@
         return;
       }
 
+      if (HiveSlugs.isHiddenDetail(key)) {
+        document.getElementById('gameTitle').textContent = 'Game Not Found';
+        return;
+      }
+
       // Prefer the slug column when it exists. If it is missing, or the key
       // is an old id / title-slug alias, fall back to id then a client-side match.
       let data = null;
@@ -736,6 +741,10 @@
           }
           data = HiveSlugs.findGame(allGames.data || [], key);
         }
+      }
+
+      if (data && (HiveSlugs.isHiddenDetail(data.id) || HiveSlugs.isHiddenDetail(data.slug))) {
+        data = null;
       }
 
       if (!data) {

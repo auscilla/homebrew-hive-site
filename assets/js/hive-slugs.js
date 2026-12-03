@@ -52,8 +52,21 @@
     return slugify(game.title) === key;
   }
 
+  var HIDDEN_DETAIL_IDS = {
+    'akumanor-gaiden-dx': true,
+    'gb-corp': true,
+    'doomslinger-dungeon': true,
+    'capybara-village': true
+  };
+
+  function isHiddenDetail(key) {
+    if (key == null || key === '') return false;
+    return Object.prototype.hasOwnProperty.call(HIDDEN_DETAIL_IDS, String(key).toLowerCase());
+  }
+
   function findGame(games, key) {
     if (!games || !key) return null;
+    if (isHiddenDetail(key)) return null;
     var i, game;
     for (i = 0; i < games.length; i++) {
       game = games[i];
@@ -78,6 +91,7 @@
     pathSlug: pathSlug,
     isGameDetailPath: isGameDetailPath,
     gameMatchesKey: gameMatchesKey,
-    findGame: findGame
+    findGame: findGame,
+    isHiddenDetail: isHiddenDetail
   };
 })(window);
