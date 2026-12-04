@@ -515,7 +515,7 @@
   </style>
 </head>
 <body>
-  <div class="site-alert">Got a Hive cart? Get your FREE numbered sticker! <a href="sticker.html">Enter your code</a></div>
+  <div class="site-alert">Got a Hive cart? Get your FREE game sticker! <a href="sticker.html">Enter your code</a></div>
 
   <div class="menu-anchor">
   <button class="menu-btn" id="openMenu" type="button" aria-expanded="false" aria-controls="drawer">MENU</button>
@@ -543,21 +543,21 @@
     <h1 class="page-title">Free game sticker!</h1>
 
     <section id="screen-start">
-      <p class="page-sub">Bought a Homebrew Hive cart? We'll mail you a sticker of your game, free.</p>
+      <p class="page-sub">Bought a Homebrew Hive cart? We'll mail you the free front game sticker for your game.</p>
       <form id="cart-form" class="code-form" method="post" action="sticker.html" novalidate onsubmit="return false">
         <div class="form-group">
-          <label for="cart-number" id="cart-number-label">Cart code (on the back of your cart)</label>
+          <label for="cart-number" id="cart-number-label">Code (number) on the back of your cart</label>
           <input type="text" id="cart-number" name="cart_number" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" required />
         </div>
         <button type="submit" class="submit-btn" id="cart-check">Submit</button>
         <p id="cart-status" class="status-msg" role="alert"></p>
       </form>
-      <button type="button" class="forgot-btn" id="choose-forgot">I forgot my code</button>
+      <button type="button" class="forgot-btn" id="choose-forgot">I forgot the code (number) on the back</button>
     </section>
 
     <section id="screen-shop" class="screen" hidden>
       <button type="button" class="back-btn" id="shop-back">Back</button>
-      <p class="step-note">Forgot your code &middot; Step 1 of 2</p>
+      <p class="step-note">Forgot the code (number) on the back &middot; Step 1 of 2</p>
       <p class="step-title">Tell us which game you have and where you bought it.</p>
       <form id="shop-form" method="post" action="sticker.html" novalidate onsubmit="return false">
         <div class="form-group">
@@ -579,7 +579,7 @@
 
     <section id="screen-email" class="screen" hidden>
       <button type="button" class="back-btn" id="email-back">Back</button>
-      <p class="step-note">Forgot your code &middot; Step 2 of 2</p>
+      <p class="step-note">Forgot the code (number) on the back &middot; Step 2 of 2</p>
       <p class="step-title" id="forgot-summary">Now the email you typed at the kiosk.</p>
       <form id="email-form" method="post" action="sticker.html" novalidate onsubmit="return false">
         <div class="form-group">
@@ -675,13 +675,13 @@
         BUSY: "We're getting a lot of requests right now. Please try again tomorrow.",
         INVALID: 'Please check the fields and try again.',
         NETWORK: 'Something went wrong. Please try again. What you typed is still here.',
-        CART_LABEL: 'Cart code (on the back of your cart)',
+        CART_LABEL: 'Code (number) on the back of your cart',
         CART_BUTTON: 'Submit',
         ADMIN_TEST: 'Admin test code: this checks the page only. Nothing is saved and no email is sent.',
-        CART_NOT_SOLD_YET: "We found that cart, but it hasn't been sold at a Hive kiosk yet. If you just bought it, try again in a few minutes, or tap I forgot my code.",
-        CART_NOT_RECOGNIZED: "We don't recognize that code. Check the back of your cart and try again, or tap I forgot my code.",
-        CART_INVALID: 'Please type the code on the back of your cart. Capitals and dashes don\'t matter.',
-        CART_NO_MATCH: "We couldn't find that cart code yet. This can happen if the shop's kiosk was offline. Send it for a quick review.",
+        CART_NOT_SOLD_YET: "We found that cart, but it hasn't been sold at a Hive kiosk yet. If you just bought it, try again in a few minutes, or tap I forgot the code (number) on the back.",
+        CART_NOT_RECOGNIZED: "We don't recognize the code (number) on the back of your cart. Check it and try again, or tap I forgot the code (number) on the back.",
+        CART_INVALID: 'Please type the code (number) on the back of your cart. Capitals and dashes don\'t matter.',
+        CART_NO_MATCH: "We couldn't find the code (number) on the back of your cart yet. This can happen if the shop's kiosk was offline. Send it for a quick review.",
         CART_ALREADY_CLAIMED: "A sticker for this cart has already been claimed. If that wasn't you, send it for review.",
         EMAIL_LABEL: 'Email you typed at the kiosk',
         EMAIL_BUTTON: 'Find my cart',
