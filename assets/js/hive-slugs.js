@@ -56,7 +56,8 @@
     'akumanor-gaiden-dx': true,
     'gb-corp': true,
     'doomslinger-dungeon': true,
-    'capybara-village': true
+    'capybara-village': true,
+    'the-boy-i-hated': true
   };
 
   function isHiddenDetail(key) {
