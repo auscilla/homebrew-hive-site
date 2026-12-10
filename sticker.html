@@ -1087,7 +1087,7 @@
             .eq('show_on_website', true)
             .or('status.eq.Approved,status.is.null'));
           if (result.error || !Array.isArray(result.data)) throw new Error('unavailable');
-          const hiddenIds = ['akumanor-gaiden-dx','gb-corp','doomslinger-dungeon'];
+          const hiddenIds = ['akumanor-gaiden-dx','gb-corp','doomslinger-dungeon','the-boy-i-hated'];
           const seen = new Set();
           const titles = [];
           result.data.forEach(function (row) {
