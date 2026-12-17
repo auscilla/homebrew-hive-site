@@ -1243,7 +1243,19 @@
       });
     }
 
-    function requestReplacementLabel(gameTitle) {
+    async function requestReplacementLabel(gameTitle) {
+      const client = getSupabase();
+      const email = currentUser && currentUser.email ? String(currentUser.email).trim() : '';
+      let error = client && email ? null : new Error('Not signed in');
+      if (!error) {
+        // Insert-only table; no .select() because anon has no SELECT on label_requests.
+        ({ error } = await client.from('label_requests').insert([{ user_email: email, game_title: String(gameTitle || '').trim() }]));
+      }
+      if (error) {
+        console.error('Replacement label request failed:', error);
+        alert(`Sorry, we couldn't send your replacement label request for "${gameTitle}". Please try again, or contact us if it keeps failing.`);
+        return;
+      }
       alert(`Replacement cartridge label request for "${gameTitle}" received! We will email you at ${currentUser.email} with payment & shipping instructions.`);
     }
 
