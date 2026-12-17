@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#f7f7f7" />
+  <meta name="description" content="Homebrew Hive is sold out of its initial Game Boy carts. Pre-order a cartridge for the next time we have stock." />
+  <title>Sold Out - Homebrew Hive</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f7f7f7;
+      color: #111;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border: 2px solid #111;
+      border-radius: 8px;
+      padding: 28px 20px 24px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #111;
+      text-decoration: none;
+      margin-bottom: 22px;
+    }
+
+    .brand img {
+      width: 56px;
+      height: 57px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .wordmark {
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .soldout {
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 3.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 0.9;
+      margin-bottom: 14px;
+    }
+
+    .status {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+
+    .about {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #222;
+      margin-bottom: 22px;
+    }
+
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 72px;
+      padding: 16px 16px;
+      background: #ffcc00;
+      color: #111;
+      border: 2px solid #111;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      text-decoration: none;
+      text-wrap: balance;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .cta:active {
+      background: #f0bf00;
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .home-link {
+      display: inline-block;
+      margin-top: 22px;
+      color: #333;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .brand:focus-visible,
+    .cta:focus-visible,
+    .home-link:focus-visible {
+      outline: 3px solid #111;
+      outline-offset: 3px;
+    }
+
+    @media (hover: hover) {
+      .cta:hover {
+        background: #ffd633;
+      }
+
+      .brand:hover {
+        opacity: 0.7;
+      }
+
+      .home-link:hover {
+        color: #111;
+      }
+    }
+
+    @media (min-width: 720px) {
+      body {
+        align-items: center;
+        padding: 40px 24px;
+      }
+
+      .card {
+        max-width: 520px;
+        padding: 40px 36px 32px;
+      }
+
+      .brand {
+        margin-bottom: 28px;
+      }
+
+      .brand img {
+        width: 72px;
+        height: 73px;
+      }
+
+      .wordmark {
+        font-size: 1.7rem;
+      }
+
+      .soldout {
+        font-size: 4.25rem;
+      }
+
+      .status {
+        font-size: 1.2rem;
+      }
+
+      .about {
+        font-size: 1.08rem;
+        margin-bottom: 28px;
+      }
+
+      .cta {
+        min-height: 84px;
+        padding: 20px 24px;
+        font-size: 1.45rem;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .soldout {
+        font-size: 2.7rem;
+      }
+
+      .cta {
+        font-size: 1.12rem;
+      }
+
+      .wordmark {
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <a class="brand" href="https://homebrewhive.com/">
+      <img src="assets/hive-mark.webp" alt="" width="240" height="243" />
+      <span class="wordmark">Homebrew Hive</span>
+    </a>
+
+    <h1 class="soldout">SOLD OUT</h1>
+    <p class="status">We are currently sold out of our initial carts.</p>
+    <p class="about">Homebrew Hive brings brand&#8209;new indie Game&nbsp;Boy homebrew games onto real, playable Game&nbsp;Boy cartridges in retro game stores.</p>
+
+    <a class="cta" href="https://www.paypal.com/ncp/payment/ZRVLBQP28UPSW">Pre-Order a Cart Next Time We Have Stock</a>
+    <p class="note">Secure checkout on PayPal.</p>
+
+    <a class="home-link" href="https://homebrewhive.com/">homebrewhive.com</a>
+  </main>
+</body>
+</html>
