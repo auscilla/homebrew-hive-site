@@ -1218,7 +1218,7 @@
               ${u.image_url ? `<img src="${formatImageUrl(u.image_url)}" class="upsell-img-thumb" onclick="openLightbox('${formatImageUrl(u.image_url)}')"/>` : ''}
               <span><strong>${u.item_type}</strong> - $${u.price}</span>
             </div>
-            <button type="button" class="more-info-btn" style="background:#2e7d32; font-size:11px; padding:4px 8px;" onclick="orderUpsell('${u.item_type}', '${title.replace(/'/g, "\\'")}', ${u.price})">Buy Item</button>
+            ${upsellBuyButton(u)}
           </div>
         `).join('') : '<p class="empty-msg" style="font-size:12px; margin-top:6px;">No up-sells available for this title yet.</p>';
 
@@ -1259,8 +1259,17 @@
       alert(`Replacement cartridge label request for "${gameTitle}" received! We will email you at ${currentUser.email} with payment & shipping instructions.`);
     }
 
-    function orderUpsell(itemType, gameTitle, price) {
-      alert(`Order request placed for ${gameTitle} (${itemType} - $${price})! Check your email (${currentUser.email}) for checkout details.`);
+    // Buy Item: open the item's product page (game_upsells.url, the same link the upsell emails use) in a new tab.
+    // Only https links are used; an item with no product link shows a disabled "Not available yet" instead of the old alert.
+    function upsellBuyButton(u) {
+      const raw = u && typeof u.url === 'string' ? u.url.trim() : '';
+      const href = /^https:\/\/[^\s"'<>]+$/i.test(raw) ? raw : '';
+      const style = 'background:#2e7d32; font-size:11px; padding:4px 8px;';
+      if (!href) {
+        return `<button type="button" class="more-info-btn" style="${style} opacity:0.55; cursor:not-allowed;" disabled aria-disabled="true">Not available yet</button>`;
+      }
+      const safeHref = href.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      return `<a class="more-info-btn" style="${style} display:inline-block; text-decoration:none; color:#fff;" href="${safeHref}" target="_blank" rel="noopener noreferrer">Buy Item</a>`;
     }
 
     // Developer View: Games & Up-Sells
