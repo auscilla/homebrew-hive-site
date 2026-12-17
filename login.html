@@ -312,6 +312,49 @@
       align-items: center;
     }
 
+    /* Gamer: Recently bought a game? (cart code claim) */
+    .claim-cart-help {
+      font-size: 13px;
+      color: #555;
+      margin: -4px 0 10px;
+    }
+
+    .claim-cart-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .claim-cart-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 2px solid #111;
+      border-radius: 4px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+      text-transform: uppercase;
+    }
+
+    .claim-cart-row .submit-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 10px 18px;
+      font-size: 14px;
+    }
+
+    .claim-cart-row .submit-btn:disabled {
+      background: #777;
+      cursor: default;
+    }
+
+    .claim-cart-status {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
     .wishlist-tags {
       display: flex;
       flex-wrap: wrap;
@@ -774,6 +817,18 @@
 
     <!-- Gamer View -->
     <div id="gamerSection">
+      <div class="info-card" id="claimCartBox">
+        <h3>Recently bought a game?</h3>
+        <p class="claim-cart-help">Enter the code on the back of your cartridge to add the game to your purchased games.</p>
+        <form id="claimCartForm" onsubmit="handleClaimCart(event)" novalidate>
+          <div class="claim-cart-row">
+            <input type="text" id="claimCartCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Cartridge code" aria-label="Code on the back of your cartridge" />
+            <button type="submit" class="submit-btn" id="claimCartBtn">Submit</button>
+          </div>
+          <div id="claimCartStatus" class="claim-cart-status" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
       <div class="info-card">
         <h3>Wishlist</h3>
         <div id="dashWishlist" class="wishlist-tags"></div>
@@ -1033,6 +1088,86 @@
         gamerSec.style.display = 'block';
         renderWishlist(user.wishlist);
         loadGamerPurchases(user.email);
+        document.getElementById('claimCartCode').value = '';
+        setClaimCartStatus('', false);
+      }
+    }
+
+    // Gamer: Recently bought a game? (cart code claim)
+    let claimCartBusy = false;
+
+    function setClaimCartStatus(text, ok) {
+      const el = document.getElementById('claimCartStatus');
+      el.textContent = text || '';
+      el.style.color = ok ? '#2e7d32' : '#d9534f';
+    }
+
+    async function handleClaimCart(e) {
+      e.preventDefault();
+      if (claimCartBusy) return;
+      if (!currentUser || currentUser.account_type !== 'gamer') return;
+
+      const input = document.getElementById('claimCartCode');
+      const btn = document.getElementById('claimCartBtn');
+      // Same rule as the sticker page and public.normalize_cart_serial(): uppercase, keep only A-Z and 0-9.
+      const code = String(input.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!code || code.length > 32) {
+        setClaimCartStatus('Please enter the code printed on the back of your cartridge.', false);
+        input.focus();
+        return;
+      }
+
+      const client = getSupabase();
+      if (!client) {
+        setClaimCartStatus('Database connection loading. Please try again.', false);
+        return;
+      }
+
+      claimCartBusy = true;
+      btn.disabled = true;
+      const label = btn.textContent;
+      btn.textContent = 'Checking...';
+      setClaimCartStatus('', false);
+      try {
+        const { data, error } = await client.rpc('claim_cart', {
+          p_code: code,
+          p_email: currentUser.email,
+          p_pin: currentUser.pin
+        });
+        if (error || !data || typeof data.status !== 'string') {
+          setClaimCartStatus('Something went wrong. Please try again in a moment.', false);
+          return;
+        }
+        const game = data.game ? '"' + data.game + '"' : 'This game';
+        switch (data.status) {
+          case 'ok':
+            setClaimCartStatus('Success! ' + game + ' was added to Your Purchased Games.', true);
+            input.value = '';
+            await loadGamerPurchases(currentUser.email);
+            break;
+          case 'already_yours':
+            setClaimCartStatus(game + ' is already linked to your account. You will find it under Your Purchased Games.', true);
+            input.value = '';
+            await loadGamerPurchases(currentUser.email);
+            break;
+          case 'claimed_by_other':
+            setClaimCartStatus('This cartridge code has already been linked to another account. If you think this is a mistake, please contact us.', false);
+            break;
+          case 'not_sold':
+            setClaimCartStatus("This cartridge hasn't been recorded as sold yet. Please try again later or contact us.", false);
+            break;
+          case 'not_logged_in':
+            setClaimCartStatus('We could not verify your account. Please log out and log back in, then try again.', false);
+            break;
+          default:
+            setClaimCartStatus("We couldn't find that cartridge code. Please check the code on the back of your cartridge and try again.", false);
+        }
+      } catch (err) {
+        setClaimCartStatus('Something went wrong. Please try again in a moment.', false);
+      } finally {
+        claimCartBusy = false;
+        btn.disabled = false;
+        btn.textContent = label;
       }
     }
 
@@ -1083,7 +1218,7 @@
               ${u.image_url ? `<img src="${formatImageUrl(u.image_url)}" class="upsell-img-thumb" onclick="openLightbox('${formatImageUrl(u.image_url)}')"/>` : ''}
               <span><strong>${u.item_type}</strong> - $${u.price}</span>
             </div>
-            <button type="button" class="more-info-btn" style="background:#2e7d32; font-size:11px; padding:4px 8px;" onclick="orderUpsell('${u.item_type}', '${title.replace(/'/g, "\\'")}', ${u.price})">Buy Item</button>
+            ${upsellBuyButton(u)}
           </div>
         `).join('') : '<p class="empty-msg" style="font-size:12px; margin-top:6px;">No up-sells available for this title yet.</p>';
 
@@ -1108,12 +1243,33 @@
       });
     }
 
-    function requestReplacementLabel(gameTitle) {
+    async function requestReplacementLabel(gameTitle) {
+      const client = getSupabase();
+      const email = currentUser && currentUser.email ? String(currentUser.email).trim() : '';
+      let error = client && email ? null : new Error('Not signed in');
+      if (!error) {
+        // Insert-only table; no .select() because anon has no SELECT on label_requests.
+        ({ error } = await client.from('label_requests').insert([{ user_email: email, game_title: String(gameTitle || '').trim() }]));
+      }
+      if (error) {
+        console.error('Replacement label request failed:', error);
+        alert(`Sorry, we couldn't send your replacement label request for "${gameTitle}". Please try again, or contact us if it keeps failing.`);
+        return;
+      }
       alert(`Replacement cartridge label request for "${gameTitle}" received! We will email you at ${currentUser.email} with payment & shipping instructions.`);
     }
 
-    function orderUpsell(itemType, gameTitle, price) {
-      alert(`Order request placed for ${gameTitle} (${itemType} - $${price})! Check your email (${currentUser.email}) for checkout details.`);
+    // Buy Item: open the item's product page (game_upsells.url, the same link the upsell emails use) in a new tab.
+    // Only https links are used; an item with no product link shows a disabled "Not available yet" instead of the old alert.
+    function upsellBuyButton(u) {
+      const raw = u && typeof u.url === 'string' ? u.url.trim() : '';
+      const href = /^https:\/\/[^\s"'<>]+$/i.test(raw) ? raw : '';
+      const style = 'background:#2e7d32; font-size:11px; padding:4px 8px;';
+      if (!href) {
+        return `<button type="button" class="more-info-btn" style="${style} opacity:0.55; cursor:not-allowed;" disabled aria-disabled="true">Not available yet</button>`;
+      }
+      const safeHref = href.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      return `<a class="more-info-btn" style="${style} display:inline-block; text-decoration:none; color:#fff;" href="${safeHref}" target="_blank" rel="noopener noreferrer">Buy Item</a>`;
     }
 
     // Developer View: Games & Up-Sells
@@ -1504,6 +1660,8 @@
       document.getElementById('dashboardBox').style.display = 'none';
       document.getElementById('devNoticeBox').style.display = 'none';
       document.getElementById('authForm').reset();
+      document.getElementById('claimCartCode').value = '';
+      setClaimCartStatus('', false);
     }
   </script>
 </body>
